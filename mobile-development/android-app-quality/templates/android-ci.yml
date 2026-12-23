@@ -1,0 +1,57 @@
+name: android-ci
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      # Copy scripts/check_android_quality.py into the project (e.g. tools/) and
+      # commit its .quality-baseline.json once with --init-baseline.
+      # Blocking on purpose (TE-5): remove the baseline file to go strict.
+      - name: Mechanical quality check
+        run: python3 tools/check_android_quality.py .
+      - name: Unit tests
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
+      - name: Lint
+        run: gradle :app:lintDebug --no-daemon --stacktrace
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+
+  # Compose UI tests on an emulator (optional; costs CI minutes).
+  # ui-test:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-java@v4
+  #       with: { distribution: temurin, java-version: '21' }
+  #     - uses: gradle/actions/setup-gradle@v4
+  #     - uses: reactivecircus/android-emulator-runner@v2
+  #       with:
+  #         api-level: 34
+  #         script: gradle :app:connectedDebugAndroidTest --no-daemon
