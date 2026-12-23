@@ -4,6 +4,16 @@ Format: `Added/Changed/Removed/Fixed <ID or file> — reason`. Rule changes bump
 the version: adding/clarifying = minor, removing/reversing a rule = major
 (governance.md §1).
 
+## 0.3.0
+
+- New `software-development/software-factory` skill: 7-gate SDLC (intent, plan, spike?, build, verify, review, audit), capability catalog C-*/B-* with decision rules DR1-DR18, 14 archetype profiles, four gate templates, and a read-only stdlib checker (`scripts/check_factory.py`, `--claim-done`) with its own self-test.
+- Hand-off rule: on Android, `software-factory` owns the gates and `android-app-quality` owns the Android rules; no duplication.
+- README: `software-development/` is no longer "empty until first skill"; tap entry and install command added.
+
+## 0.2.0
+
+- Repo renamed `hermes-skills`; layout one folder per category; private project notes moved out of the repo; `skills.sh.json` groupings + tap entry for `mobile-development/`.
+
 ## Unreleased
 
 - Repo history rewritten to drop one project's private notes; `android-app-delivery` stays generic.
